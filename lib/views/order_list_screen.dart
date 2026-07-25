@@ -8,6 +8,8 @@ import '../widgets/error_state_widget.dart';
 import '../widgets/order_card.dart';
 import '../views/order_detail_screen.dart';
 import '../utils/app_colors.dart';
+import '../widgets/offline_widget.dart';
+
 
 class OrderListScreen extends StatefulWidget {
   const OrderListScreen({super.key});
@@ -56,12 +58,18 @@ class _OrderListScreenState extends State<OrderListScreen> {
             return const LoadingWidget();
           }
 
-          if (viewModel.errorMessage != null) {
-            return ErrorStateWidget(
-              message: viewModel.errorMessage!,
-              onRetry: viewModel.fetchOrders,
-            );
-          }
+          if (viewModel.errorMessage == "No Internet Connection") {
+  return OfflineWidget(
+    onRetry: viewModel.fetchOrders,
+  );
+}
+
+if (viewModel.errorMessage != null) {
+  return ErrorStateWidget(
+    message: viewModel.errorMessage!,
+    onRetry: viewModel.fetchOrders,
+  );
+}
 
           if (viewModel.orders.isEmpty) {
             return EmptyWidget(
@@ -84,15 +92,26 @@ class _OrderListScreenState extends State<OrderListScreen> {
                 return OrderCard(
                   order: order,
                   onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => OrderDetailScreen(
-                          orderId: order.id,
-                        ),
-                      ),
-                    );
-                  },
+  Navigator.push(
+    context,
+    PageRouteBuilder(
+      pageBuilder: (_, animation, secondaryAnimation) =>
+          OrderDetailScreen(orderId: order.id),
+      transitionsBuilder: (_, animation, secondaryAnimation, child) {
+        final offsetAnimation = Tween<Offset>(
+          begin: const Offset(1, 0),
+          end: Offset.zero,
+        ).animate(animation);
+
+        return SlideTransition(
+          position: offsetAnimation,
+          child: child,
+        );
+      },
+      transitionDuration: const Duration(milliseconds: 350),
+    ),
+  );
+},
                 );
               },
             ),
